@@ -36,6 +36,16 @@ const SignUp = () => {
           </div>
           <div>
             <label className="label p-2">
+              <span className="text-base label-text ">Email</span>
+            </label>
+            <input
+              type="email"
+              placeholder="Email"
+              className="w-full input input-bordered h-10 rounded-xl focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="label p-2">
               <span className="text-base label-text ">Password</span>
             </label>
             <input
@@ -51,6 +61,16 @@ const SignUp = () => {
             <input
               type="password"
               placeholder="Confirm Password"
+              className="w-full input input-bordered h-10 rounded-xl focus:outline-none"
+            />
+          </div>
+          <div>
+            <label className="label p-2">
+              <span className="text-base label-text ">Image Url</span>
+            </label>
+            <input
+              type="url"
+              placeholder="Image Url"
               className="w-full input input-bordered h-10 rounded-xl focus:outline-none"
             />
           </div>
