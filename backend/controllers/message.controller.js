@@ -2,6 +2,7 @@ import mongoose from "mongoose";
 import Conversation from "../models/conversation.model.js";
 import Message from "../models/message.model.js";
 import User from "../models/user.model.js";
+import { getReceiverSocketId, io } from "../socket/socket.service.js";
 export const sendMessage = async (req, res) => {
   try {
     const { id: receiverId } = req.params;
@@ -10,7 +11,7 @@ export const sendMessage = async (req, res) => {
 
     if (!mongoose.Types.ObjectId.isValid(receiverId)) {
       return res.status(400).json({
-        message: "Invalid receiver id"
+        error: "Invalid receiver id"
       });
     }
 
@@ -18,7 +19,7 @@ export const sendMessage = async (req, res) => {
 
     if (!receiverExists) {
       return res.status(400).json({
-        message: "Receiver not found"
+        error: "Receiver not found"
       })
     }
 
@@ -39,19 +40,24 @@ export const sendMessage = async (req, res) => {
       message
     });
 
-    conversation.messages.push(newMessage._id);
+    if (newMessage) {
+      conversation.messages.push(newMessage._id);
+    }
 
     await Promise.all([conversation.save(), newMessage.save()]);
 
-    res.status(201).json({
-      message: "Message sent successfully",
-      newMessage
-    });
+    const receiverSocketId = getReceiverSocketId(receiverId);
+
+    if (receiverSocketId) {
+      io.to(receiverSocketId).emit("newMessage", newMessage);
+    }
+
+    res.status(201).json(newMessage);
 
   } catch (error) {
     console.log("Error while sending message", error.message);
     res.status(500).json({
-      message: "Internal Server Error while sending message"
+      error: "Internal Server Error while sending message"
     });
   }
 
@@ -64,7 +70,7 @@ export const getMessages = async (req, res) => {
 
     if (!mongoose.Types.ObjectId.isValid(userToChatId)) {
       return res.status(400).json({
-        message: "Invalid receiver id"
+        error: "Invalid receiver id"
       });
     }
 
@@ -84,16 +90,13 @@ export const getMessages = async (req, res) => {
     if (!conversation) {
       return res.status(200).json([]);
     }
-
-    res.status(200).json({
-      message: "Message fetched successfully",
-      messages: conversation.messages
-    });
+    const messages = conversation.messages;
+    res.status(200).json(messages);
 
   } catch (error) {
     console.log("Error while getting message", error.message);
     res.status(500).json({
-      message: "Internal Server Error while getting message"
+      error: "Internal Server Error while getting message"
     });
   }
 }

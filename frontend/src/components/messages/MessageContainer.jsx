@@ -2,19 +2,41 @@ import React from "react";
 import Messages from "./Messages";
 import MessageInput from "./MessageInput";
 import { TiMessages } from "react-icons/ti";
+import useConversation from "../../zustand/useConversation";
+import { useAuthContext } from "../../context/AuthContext";
+import { useEffect } from "react";
 
 const MessageContainer = () => {
+  const { selectedConversation, setSelectedConversation } = useConversation();
+
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === "Escape") setSelectedConversation(null);
+    };
+    window.addEventListener("keydown", handleEscape);
+    return () => window.removeEventListener("keydown", handleEscape);
+  }, [setSelectedConversation]);
+
   return (
     <div className="md:min-w-[450px] flex flex-col">
-      <>
-        <div className="bg-slate-500 px-4 py-2 mb-2">
-          <span className="label-text">To:</span>{" "}
-          <span className="text-gray-900 font-bold">John doe</span>
-        </div>
+      {!selectedConversation ? (
+        <NoChatSelected />
+      ) : (
+        <>
+          <div className="bg-slate-500 px-4 py-2 mb-2">
+            <span className="label-text">
+              <TiMessages className="inline-block w-6 h-6 mr-2" />
+            </span>
 
-        <Messages />
-        <MessageInput />
-      </>
+            <span className="text-gray-900 font-bold">
+              {selectedConversation.fullName}
+            </span>
+          </div>
+
+          <Messages />
+          <MessageInput />
+        </>
+      )}
     </div>
   );
 };
@@ -22,11 +44,11 @@ const MessageContainer = () => {
 export default MessageContainer;
 
 const NoChatSelected = () => {
-  // const { authUser } = useAuthContext();
+  const { authUser } = useAuthContext();
   return (
     <div className="flex items-center justify-center w-full h-full">
       <div className="px-4 text-center sm:text-lg md:text-xl text-gray-200 font-semibold flex flex-col items-center gap-2">
-        {/* <p>Welcome 👋 {authUser.fullName} ❄</p> */}
+        <p>Welcome 👋 {authUser.fullName} ❄</p>
         <p>Select a chat to start messaging</p>
         <TiMessages className="text-3xl md:text-6xl text-center" />
       </div>
